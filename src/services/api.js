@@ -1479,6 +1479,7 @@ export async function procesarCheckoutMatricula(payload) {
     Nombres: payload.nombres,
     Apellidos: payload.apellidos,
     Correo: payload.correo,
+    DNI: payload.dni,
     PrefijoCiclo: payload.prefijoCiclo || payload.prefijo || null,
     idCiclo: payload.idCiclo,
     nombres: payload.nombres,

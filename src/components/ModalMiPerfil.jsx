@@ -19,12 +19,12 @@ import { API_URL, actualizarMiUsuario, eliminarMiFoto, obtenerMiUsuario } from '
 import { resolverUrlFoto } from '../utils/perfil';
 import useModalDialog from '../hooks/useModalDialog';
 
-export default function ModalMiPerfil({ isOpen, onClose, user, onGuardarUsuario }) {
+export default function ModalMiPerfil({ isOpen, onClose, user, onGuardarUsuario, dniObligatorio = false }) {
   if (!isOpen) return null;
-  return <FormularioMiPerfil user={user} onClose={onClose} onGuardarUsuario={onGuardarUsuario} />;
+  return <FormularioMiPerfil user={user} onClose={onClose} onGuardarUsuario={onGuardarUsuario} dniObligatorio={dniObligatorio} />;
 }
 
-function FormularioMiPerfil({ onClose, user, onGuardarUsuario }) {
+function FormularioMiPerfil({ onClose, user, onGuardarUsuario, dniObligatorio }) {
 
   const [tabActiva, setTabActiva] = useState('general'); // 'general' | 'seguridad' | 'preferencias'
   
@@ -241,8 +241,8 @@ function FormularioMiPerfil({ onClose, user, onGuardarUsuario }) {
       setError('No se puede guardar sin un identificador válido y los datos actuales del usuario. Vuelve a iniciar sesión o abre nuevamente el perfil.');
       return;
     }
-    if (!nombre.trim() || (dni && !/^\d{8}$/.test(dni))) {
-      setError('Ingresa tus nombres y un DNI de 8 dígitos, o deja el DNI vacío si no está registrado.');
+    if (!nombre.trim() || !/^\d{8}$/.test(String(dni || '').trim())) {
+      setError('Ingresa tus nombres y tu DNI de 8 dígitos. El DNI es obligatorio.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
@@ -431,16 +431,23 @@ function FormularioMiPerfil({ onClose, user, onGuardarUsuario }) {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Documento de Identidad (DNI)
+                    Documento de Identidad (DNI) <span className="text-rose-600">*</span>
                   </label>
+                  {dniObligatorio && (
+                    <p className="mb-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                      Tu cuenta aún no tiene DNI. Regístralo para continuar: se usa en tus boletas y para evitar cuentas duplicadas.
+                    </p>
+                  )}
                   <div className="relative">
                     <IdCard className="w-4 h-4 text-slate-400 absolute left-3 top-3" aria-hidden="true" />
                     <input
                       type="text"
                       disabled={cargandoPerfil || !registroActual || guardando}
                       maxLength={8}
+                      inputMode="numeric"
+                      required
                       value={dni}
-                      onChange={(e) => setDni(e.target.value)}
+                      onChange={(e) => setDni(e.target.value.replace(/\D/g, '').slice(0, 8))}
                       className="w-full text-sm text-slate-900 pl-9 pr-3 py-2.5 border border-slate-300 rounded-lg outline-none focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-500"
                     />
                   </div>

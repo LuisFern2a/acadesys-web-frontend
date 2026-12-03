@@ -89,7 +89,9 @@ export default function DashboardLayout({
   onUpdateUser
 }) {
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024);
-  const [modalPerfilAbierto, setModalPerfilAbierto] = useState(false);
+  // Todo usuario debe tener DNI: si falta, se pide al entrar.
+  const sinDni = Boolean(user) && !/^\d{8}$/.test(String(user?.dni ?? user?.DNI ?? '').trim());
+  const [modalPerfilAbierto, setModalPerfilAbierto] = useState(() => sinDni);
   const [configuracionMenu, setConfiguracionMenu] = useState(null);
   const [revisionMenu, setRevisionMenu] = useState(0);
   const [noLeidos, setNoLeidos] = useState(0);
@@ -662,6 +664,14 @@ export default function DashboardLayout({
 
         {/* VISTA ACTIVA */}
         <main className="flex-1 overflow-y-auto print:overflow-visible">
+          {sinDni && (
+            <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 print:hidden" role="alert">
+              Tu cuenta no tiene DNI registrado.{' '}
+              <button type="button" onClick={() => setModalPerfilAbierto(true)} className="font-bold underline">
+                Regístralo aquí
+              </button>
+            </div>
+          )}
           {/*
             El respaldo de navegación (menú en "compatibilidad") sigue activo:
             si la BD aún no cubre todas las vistas, se conservan las opciones
@@ -688,6 +698,7 @@ export default function DashboardLayout({
 
       {/* MODAL DE PERFIL */}
       <ModalMiPerfil
+        dniObligatorio={sinDni}
         isOpen={modalPerfilAbierto}
         onClose={() =>
           setModalPerfilAbierto(false)

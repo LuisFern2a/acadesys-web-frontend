@@ -161,6 +161,7 @@ export default function LandingPage({ onLoginSuccess }) {
   const [checkoutData, setCheckoutData] = useState({
     nombres: '',
     apellidos: '',
+    dni: '',
     correo: ''
   });
   const [checkoutErrors, setCheckoutErrors] = useState({});
@@ -461,6 +462,7 @@ export default function LandingPage({ onLoginSuccess }) {
     setCheckoutData({
       nombres: '',
       apellidos: '',
+      dni: '',
       correo: ''
     });
     setCheckoutErrors({});
@@ -503,6 +505,11 @@ export default function LandingPage({ onLoginSuccess }) {
       errores.apellidos = 'El apellido debe tener al menos 2 caracteres.';
     } else if (!regexNombre.test(apellidos)) {
       errores.apellidos = 'El apellido contiene caracteres no permitidos.';
+    }
+
+    const dni = String(checkoutData.dni || '').trim();
+    if (!/^\d{8}$/.test(dni)) {
+      errores.dni = 'Ingresa tu DNI de 8 dígitos.';
     }
 
     if (!correo) {
@@ -625,6 +632,7 @@ export default function LandingPage({ onLoginSuccess }) {
         idCiclo: cicloSeleccionado?.idCiclo ?? cicloSeleccionado?.id,
         nombres: checkoutData.nombres.trim(),
         apellidos: checkoutData.apellidos.trim(),
+        dni: String(checkoutData.dni || '').trim(),
         correo: correoNormalizado,
       });
 
@@ -640,7 +648,7 @@ export default function LandingPage({ onLoginSuccess }) {
         });
         setVerificacionMatricula(null);
         setCicloSeleccionado(null);
-        setCheckoutData({ nombres: '', apellidos: '', correo: '' });
+        setCheckoutData({ nombres: '', apellidos: '', dni: '', correo: '' });
         return;
       }
 
@@ -1648,6 +1656,7 @@ export default function LandingPage({ onLoginSuccess }) {
               {[
                 { key: 'nombres', label: 'Nombres', type: 'text', ph: 'Tus nombres' },
                 { key: 'apellidos', label: 'Apellidos', type: 'text', ph: 'Tus apellidos' },
+                { key: 'dni', label: 'DNI', type: 'text', ph: '8 dígitos', inputMode: 'numeric', maxLength: 8 },
                 { key: 'correo', label: 'Correo', type: 'email', ph: 'correo@ejemplo.com' }
               ].map((f) => (
                 <div key={f.key}>
@@ -1664,6 +1673,8 @@ export default function LandingPage({ onLoginSuccess }) {
                     id={`checkout-${f.key}`}
                     disabled={procesandoPago || verificandoCorreo}
                     placeholder={f.ph}
+                    inputMode={f.inputMode}
+                    maxLength={f.maxLength}
                     value={checkoutData[f.key]}
                     onChange={(e) => {
                       if (f.key === 'correo') {
@@ -1673,7 +1684,7 @@ export default function LandingPage({ onLoginSuccess }) {
 
                       setCheckoutData((actual) => ({
                         ...actual,
-                        [f.key]: e.target.value
+                        [f.key]: f.key === 'dni' ? e.target.value.replace(/\D/g, '').slice(0, 8) : e.target.value
                       }));
 
                       setCheckoutErrors((actual) => ({
