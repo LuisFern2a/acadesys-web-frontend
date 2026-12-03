@@ -440,6 +440,45 @@ export async function obtenerMiUsuario() {
   return await response.json();
 }
 
+// Datos para FACTURA (RUC y empresa). Opcionales: sin RUC el comprobante es boleta.
+// idUsuario = null usa la cuenta de la sesión; con un id, solo para administradores.
+function rutaFacturacion(idUsuario) {
+  if (idUsuario === null || idUsuario === undefined) return '/api/usuarios/me/facturacion';
+  const id = Number(idUsuario);
+  if (!Number.isSafeInteger(id) || id <= 0) throw new Error('El usuario no es válido.');
+  return `/api/usuarios/${id}/facturacion`;
+}
+
+export async function obtenerDatosFacturacion(idUsuario = null) {
+  const response = await fetchWithAuth(rutaFacturacion(idUsuario));
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Error HTTP: ${response.status}`);
+  return data;
+}
+
+export async function guardarDatosFacturacion(datos, idUsuario = null) {
+  const response = await fetchWithAuth(rutaFacturacion(idUsuario), {
+    method: 'PUT',
+    body: JSON.stringify({
+      ruc: String(datos?.ruc ?? '').trim(),
+      razonSocial: String(datos?.razonSocial ?? '').trim(),
+      direccionFiscal: String(datos?.direccionFiscal ?? '').trim(),
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Error HTTP: ${response.status}`);
+  return data;
+}
+
+// Validación previa en pantalla (la definitiva la hace el servidor).
+export function validarRuc(ruc) {
+  const valor = String(ruc ?? '');
+  if (!/^(10|15|16|17|20)\d{9}$/.test(valor)) return false;
+  const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  const suma = pesos.reduce((total, peso, i) => total + peso * Number(valor[i]), 0);
+  return (11 - (suma % 11)) % 10 === Number(valor[10]);
+}
+
 // Elimina la foto de perfil del usuario autenticado. El backend resuelve el
 // usuario desde la sesión; nunca se envía un IdUsuario desde el cliente.
 export async function eliminarMiFoto() {

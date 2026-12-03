@@ -18,6 +18,7 @@ import {
 import { API_URL, actualizarMiUsuario, eliminarMiFoto, obtenerMiUsuario } from '../services/api';
 import { resolverUrlFoto } from '../utils/perfil';
 import useModalDialog from '../hooks/useModalDialog';
+import DatosFacturacion from './DatosFacturacion';
 
 export default function ModalMiPerfil({ isOpen, onClose, user, onGuardarUsuario, dniObligatorio = false }) {
   if (!isOpen) return null;
@@ -488,6 +489,8 @@ function FormularioMiPerfil({ onClose, user, onGuardarUsuario, dniObligatorio })
                   </div>
                 </div>
               </div>
+
+              <DatosFacturacion />
 
               {/* REGISTRO DEL SISTEMA (solo datos reales de la sesión) */}
               <div className="bg-slate-50 border border-slate-200 p-4 rounded-xl">

@@ -642,3 +642,20 @@ test("preflight de matrícula solo devuelve disponibilidad del ciclo; no consult
 });
 
 // === FIN NUEVAS PRUEBAS ===
+
+test("datos de factura: RUC validado y rutas propias o de administrador", async () => {
+  assert.equal(api.validarRuc("20602889620"), true);
+  assert.equal(api.validarRuc("20602889621"), false);
+  assert.equal(api.validarRuc("30602889620"), false);
+  simular(
+    [200, { tipoComprobante: "FACTURA", ruc: "20602889620", razonSocial: "Modas Othniel SAC", direccionFiscal: "" }],
+    [200, { ruc: "" }],
+  );
+  await api.guardarDatosFacturacion({ ruc: " 20602889620 ", razonSocial: " Modas Othniel SAC " });
+  assert.match(String(llamadas[0].url), /\/api\/usuarios\/me\/facturacion$/);
+  assert.equal(llamadas[0].options.method, "PUT");
+  assert.deepEqual(JSON.parse(llamadas[0].options.body), { ruc: "20602889620", razonSocial: "Modas Othniel SAC", direccionFiscal: "" });
+  await api.obtenerDatosFacturacion(8);
+  assert.match(String(llamadas[1].url), /\/api\/usuarios\/8\/facturacion$/);
+  await assert.rejects(() => api.obtenerDatosFacturacion("8;DROP"), /no es válido/);
+});

@@ -3,6 +3,7 @@ import { Plus, Users, Search, Loader2, X, AlertCircle, Pencil, Trash2, Lock, Unl
 import { obtenerPerfiles, obtenerUsuarios, crearUsuario, actualizarUsuario, eliminarUsuario, mensajeErrorApi } from '../services/api';
 import { grupoDeRol, GRUPO_ADMIN, GRUPO_DOCENTE, GRUPO_TUTOR, GRUPO_ALUMNO, GRUPO_PADRE } from '../utils/roles';
 import useModalDialog from '../hooks/useModalDialog';
+import DatosFacturacion from '../components/DatosFacturacion';
 
 export default function UsuariosPage({ user }) {
   const [perfiles, setPerfiles] = useState([]);
@@ -729,6 +730,10 @@ export default function UsuariosPage({ user }) {
                   </p>
                 )}
               </div>
+
+              {usuarioEditando && (usuarioEditando.idUsuario ?? usuarioEditando.IdUsuario ?? usuarioEditando.id_usuario ?? usuarioEditando.id) && (
+                <DatosFacturacion idUsuario={usuarioEditando.idUsuario ?? usuarioEditando.IdUsuario ?? usuarioEditando.id_usuario ?? usuarioEditando.id} />
+              )}
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
